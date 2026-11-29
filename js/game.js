@@ -660,7 +660,7 @@ const TELL_SVG = {
 function applyLang() {
   document.documentElement.lang = lang
   $('t1').textContent = T('title1'); $('t2').textContent = T('title2'); $('tSub').textContent = T('sub')
-  $('bStart').textContent = T('start'); $('bHow').textContent = T('how'); $('bLang').textContent = T('lang')
+  $('bStart').textContent = T('start'); $('bHow').setAttribute('aria-label', T('how')); $('bLang').textContent = T('lang')
   $('howH').textContent = T('how'); $('howLead').textContent = L(OD.HOWTO.lead); $('howWarn').textContent = L(OD.HOWTO.warn); $('bHowClose').textContent = T('close'); $('lPrivacy').textContent = T('privacy')
   $('howCredit').textContent = 'Sounds: Work With Sounds (CC BY 4.0), lonemonk (CC BY 3.0)'
   $('howList').innerHTML = ''

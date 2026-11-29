@@ -20,12 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Yusei+Magic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <script>window.__bootN=0;window.__bootStep=function(){var n=++window.__bootN,b=document.getElementById('bootBar');if(b)b.style.transform='scaleX('+Math.min(1,n/9)+')'}</script>
 <link rel="modulepreload" href="vendor/three.core.min.js" onload="__bootStep()">
 <link rel="modulepreload" href="vendor/three.module.min.js" onload="__bootStep()">
-<link rel="modulepreload" href="js/game.js?v=4" onload="__bootStep()">
+<link rel="modulepreload" href="js/game.js?v=5" onload="__bootStep()">
 <link rel="modulepreload" href="js/look.js?v=1" onload="__bootStep()">
 <link rel="preload" as="image" href="img/h_idle.webp" onload="__bootStep()">
 </head>
@@ -36,8 +36,8 @@
 <main id="vTitle" hidden>
   <div class="sign" id="sign"><i class="tape t1"></i><i class="tape t2"></i><h1><span id="t1"></span><b id="t2"></b></h1><p id="tSub"></p></div>
   <div class="tbtns">
-    <button id="bStart" class="go"></button>
-    <div class="row"><button id="bHow" class="small"></button><button id="bLang" class="small"></button></div>
+    <div class="tStart"><button id="bStart" class="go"></button><button id="bHow" class="small howQ" type="button" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.3a3.1 3.1 0 1 1 4.3 2.8c-.8.4-1.3 1-1.3 1.9M12 18.2h.01"/></svg></button></div>
+    <div class="row"><button id="bLang" class="small"></button></div>
   </div>
 </main>
 
@@ -108,7 +108,7 @@ setTimeout(function(){if(window.__jsUp)return;var d=document.createElement('div'
 <script src="tm.js?v=2" data-game="okan-door"></script>
 <script src="sfx.js?v=2"></script>
 <script src="data.js?v=2"></script>
-<script type="module" src="js/game.js?v=4"></script>
+<script type="module" src="js/game.js?v=5"></script>
 <script src="support.js?v=7" data-ja="おにぎり" data-en="a rice ball"></script>
 </body>
 </html>

@@ -21,6 +21,10 @@ main{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:3}
 .tape.t1{left:-14px;transform:rotate(-24deg)}.tape.t2{right:-16px;transform:rotate(18deg)}
 .tbtns{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
 .tbtns .row{display:flex;gap:10px}
+.tStart{display:flex;align-items:center;gap:12px}
+.small.howQ{flex:none;width:54px;height:54px;min-height:54px;padding:0;border-radius:50%;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.howQ svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.howQ:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 .go{font-family:"Yusei Magic",sans-serif;font-weight:400;font-size:24px;min-width:210px;min-height:58px;padding:0 28px;border-radius:14px;background:#e8c35a;color:#2a1d0c;box-shadow:0 5px 0 #8a6420;transform:rotate(1deg)}
 .go:active{transform:translateY(4px) rotate(1deg);box-shadow:0 1px 0 #8a6420}
 .small{font-size:14px;min-height:40px;padding:0 16px;border-radius:20px;background:rgba(251,246,234,.92);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
