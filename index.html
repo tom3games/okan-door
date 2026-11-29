@@ -25,7 +25,7 @@
 <script>window.__bootN=0;window.__bootStep=function(){var n=++window.__bootN,b=document.getElementById('bootBar');if(b)b.style.transform='scaleX('+Math.min(1,n/9)+')'}</script>
 <link rel="modulepreload" href="vendor/three.core.min.js" onload="__bootStep()">
 <link rel="modulepreload" href="vendor/three.module.min.js" onload="__bootStep()">
-<link rel="modulepreload" href="js/game.js?v=2" onload="__bootStep()">
+<link rel="modulepreload" href="js/game.js?v=3" onload="__bootStep()">
 <link rel="modulepreload" href="js/look.js?v=1" onload="__bootStep()">
 <link rel="preload" as="image" href="img/h_idle.webp" onload="__bootStep()">
 </head>
@@ -72,7 +72,7 @@
 
 <main id="vResult" hidden>
   <div class="notebox" id="noteBox"><canvas id="note" width="720" height="1000"></canvas></div>
-  <div class="rbtns"><button id="bSave" class="small"></button><a id="bPost" class="small" target="_blank" rel="noopener"></a></div>
+  <div class="rbtns"><a id="bPost" class="small" target="_blank" rel="noopener"></a></div>
   <div class="rrow"><button id="bAgain" class="go"></button></div>
 </main>
 
@@ -109,7 +109,7 @@ setTimeout(function(){if(window.__jsUp)return;var d=document.createElement('div'
 <script src="tm.js?v=2" data-game="okan-door"></script>
 <script src="sfx.js?v=2"></script>
 <script src="data.js?v=2"></script>
-<script type="module" src="js/game.js?v=2"></script>
+<script type="module" src="js/game.js?v=3"></script>
 <script src="support.js?v=7" data-ja="おにぎり" data-en="a rice ball"></script>
 </body>
 </html>

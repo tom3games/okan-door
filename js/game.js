@@ -672,7 +672,7 @@ function applyLang() {
     li.append(t, line, d); $('howList').append(li)
   }
   for (const d of OD.DEF) $('d' + d[0].toUpperCase() + d.slice(1)).querySelector('span').textContent = T(d)
-  $('bSkip').textContent = T('skip'); $('bAgain').textContent = T('again'); $('bSave').textContent = T('save'); $('bPost').textContent = T('post')
+  $('bSkip').textContent = T('skip'); $('bAgain').textContent = T('again'); $('bPost').textContent = T('post')
   const sg = window.__doorSign; if (sg) { const x = sg.userData.c.getContext('2d'); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 256, 180); x.fillStyle = 'rgba(240,226,180,.9)'; x.fillRect(90, 0, 76, 18); x.fillStyle = '#1c1712'; x.font = '44px "Yusei Magic", sans-serif'; x.textAlign = 'center'; x.fillText(lang === 'en' ? 'KNOCK' : 'ノック', 128, 82); x.fillText(lang === 'en' ? 'FIRST' : 'してね', 128, 140); sg.userData.t.needsUpdate = true }
 }
 function firstTouch() {
@@ -693,7 +693,6 @@ $('bSkip').onclick = () => { store.set(TUT_KEY, '1'); unsay('sticky'); $('bSkip'
 function nextReset() { doorPivot.rotation.y = 0; lever.rotation.z = 0; resetDoor(); Snd.loop('vac', null) }
 $('bMute').onclick = () => { muted = !muted; store.set('okan_mute', muted ? '1' : '0'); Snd.setMute(muted); $('bMute').classList.toggle('off', muted) }
 $('bMute').classList.toggle('off', muted)
-$('bSave').onclick = () => { if (window.TM) TM.share('save'); $('note').toBlob(b => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'okan-door.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000) }) }
 $('bPost').onclick = () => { if (window.TM) TM.share('x') }
 for (const b of document.querySelectorAll('.def')) b.addEventListener('pointerdown', e => { e.preventDefault(); const d = b.dataset.d; if (G.a && G.a.phase === 'push') { tap(); return } choose(d) })
 canvas.addEventListener('pointerdown', () => tap())

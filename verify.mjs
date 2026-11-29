@@ -178,7 +178,7 @@ await t('結果: Xでポスト（本文に URL を入れず url パラメータ�
   const href = await q.getAttribute('#bPost', 'href'); const u = new URL(href)
   expect(u.hostname === 'x.com' && u.pathname === '/intent/post' && u.searchParams.get('url') === 'https://tom3games.github.io/okan-door/' && !/https?:/.test(u.searchParams.get('text')) && u.searchParams.get('text').includes('おかんを部屋に入れるな'), href)
 })
-await t('結果: 画像を保存でダウンロードされる', async () => { const [d] = await Promise.all([q.waitForEvent('download', { timeout: 5000 }), q.click('#bSave')]); expect(/okan-door\.png/.test(d.suggestedFilename()), d.suggestedFilename()) })
+await t('結果: 画像を保存ボタンは無い', async () => { expect(!(await q.$('#bSave')), '#bSave が残っている') })
 await t('結果: 支援リンク（おにぎり）と もう一回 が押せる', async () => {
   const r = await q.evaluate(() => { const s = document.getElementById('tmSupport'), a = document.getElementById('bAgain'); return { s: s && s.textContent, h: s && s.getBoundingClientRect().height, again: a.textContent } })
   expect(r.s === '作者におにぎりをおごる' && r.h >= 30 && r.again === 'もう一回', JSON.stringify(r))
