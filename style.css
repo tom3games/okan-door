@@ -5,9 +5,9 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 body{height:100%;overflow:hidden;color:var(--ink);font-family:"Klee One","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:600;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button,a{font-family:inherit;font-weight:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button{border:0;background:none}
-#view{position:fixed;inset:0;width:100vw;height:100svh;display:block;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;z-index:5}
-main{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:3}
+main{position:fixed;inset:0;overflow:hidden;z-index:3}
 
 /* タイトル: ドアに貼った手書きの紙 */
 #vTitle{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 9svh) 16px calc(calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)) + 5svh)}
@@ -31,7 +31,7 @@ main{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:3}
 
 /* 遊び方: ノートの切れ端 */
 #vHow{display:flex;align-items:center;justify-content:center;background:rgba(18,14,10,.6);padding:16px}
-.howpaper{background:var(--paper);width:min(400px,100%);max-height:calc(100svh - 32px);padding:18px 18px 12px;transform:rotate(.6deg);display:flex;flex-direction:column;gap:8px;
+.howpaper{background:var(--paper);width:min(400px,100%);max-height:100%;padding:18px 18px 12px;transform:rotate(.6deg);display:flex;flex-direction:column;gap:8px;
   background-image:repeating-linear-gradient(transparent 0 29px,rgba(90,120,170,.2) 29px 30px)}
 .howpaper h2{font-family:"Yusei Magic",sans-serif;font-weight:400;font-size:22px}
 .howpaper .lead{font-size:14px;line-height:1.5;color:var(--red);white-space:pre-line}
