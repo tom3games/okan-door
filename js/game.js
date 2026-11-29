@@ -672,7 +672,7 @@ function applyLang() {
     li.append(t, line, d); $('howList').append(li)
   }
   for (const d of OD.DEF) $('d' + d[0].toUpperCase() + d.slice(1)).querySelector('span').textContent = T(d)
-  $('bSkip').textContent = T('skip'); $('bAgain').textContent = T('again'); $('bPost').textContent = T('post')
+  $('bSkip').textContent = T('skip'); $('bAgain').textContent = T('again'); $('bPost').setAttribute('aria-label', T('post'))
   const sg = window.__doorSign; if (sg) { const x = sg.userData.c.getContext('2d'); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 256, 180); x.fillStyle = 'rgba(240,226,180,.9)'; x.fillRect(90, 0, 76, 18); x.fillStyle = '#1c1712'; x.font = '44px "Yusei Magic", sans-serif'; x.textAlign = 'center'; x.fillText(lang === 'en' ? 'KNOCK' : 'ノック', 128, 82); x.fillText(lang === 'en' ? 'FIRST' : 'してね', 128, 140); sg.userData.t.needsUpdate = true }
 }
 function firstTouch() {

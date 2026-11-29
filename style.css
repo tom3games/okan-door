@@ -105,8 +105,12 @@ html[lang=en] .bubble{white-space:normal;max-width:72vw}
 #note{flex:none;display:block;transform:rotate(-.8deg);box-shadow:0 8px 22px rgba(0,0,0,.5)}
 .notebox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .rbtns{display:flex;gap:10px;flex:none}
-.rrow{display:flex;flex:none}
-#vResult .go{min-height:52px;font-size:21px}
+.rrow{--bh:52px;display:flex;gap:10px;flex:none;width:min(86vw,340px)}
+.rrow #bAgain{flex:1;min-width:0;padding:0}
+#bPost{flex:none;width:var(--bh);height:var(--bh);border-radius:14px;background:#2a1d0c;box-shadow:0 5px 0 #8a6420;display:flex;align-items:center;justify-content:center;text-decoration:none}
+#bPost:active{transform:translateY(4px);box-shadow:0 1px 0 #8a6420}
+#bPost svg{width:26px;height:26px}
+#vResult .go{min-height:0;height:var(--bh);font-size:21px}
 
 /* 読み込み */
 #boot{position:fixed;inset:0;z-index:20;background:#1d1915;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s;color:#f2e6cf}

@@ -20,12 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Yusei+Magic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <script>window.__bootN=0;window.__bootStep=function(){var n=++window.__bootN,b=document.getElementById('bootBar');if(b)b.style.transform='scaleX('+Math.min(1,n/9)+')'}</script>
 <link rel="modulepreload" href="vendor/three.core.min.js" onload="__bootStep()">
 <link rel="modulepreload" href="vendor/three.module.min.js" onload="__bootStep()">
-<link rel="modulepreload" href="js/game.js?v=3" onload="__bootStep()">
+<link rel="modulepreload" href="js/game.js?v=4" onload="__bootStep()">
 <link rel="modulepreload" href="js/look.js?v=1" onload="__bootStep()">
 <link rel="preload" as="image" href="img/h_idle.webp" onload="__bootStep()">
 </head>
@@ -72,8 +72,7 @@
 
 <main id="vResult" hidden>
   <div class="notebox" id="noteBox"><canvas id="note" width="720" height="1000"></canvas></div>
-  <div class="rbtns"><a id="bPost" class="small" target="_blank" rel="noopener"></a></div>
-  <div class="rrow"><button id="bAgain" class="go"></button></div>
+  <div class="rrow"><button id="bAgain" class="go"></button><a id="bPost" target="_blank" rel="noopener" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" fill="#fff"/></svg></a></div>
 </main>
 
 <button id="bMute" aria-label="音" hidden><svg viewBox="0 0 32 32"><path d="M5 12h6l7-6v20l-7-6H5z" fill="currentColor"/><path id="mWave" d="M22 11q4 5 0 10M25 8q7 8 0 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path id="mX" d="M22 12l8 8M30 12l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -109,7 +108,7 @@ setTimeout(function(){if(window.__jsUp)return;var d=document.createElement('div'
 <script src="tm.js?v=2" data-game="okan-door"></script>
 <script src="sfx.js?v=2"></script>
 <script src="data.js?v=2"></script>
-<script type="module" src="js/game.js?v=3"></script>
+<script type="module" src="js/game.js?v=4"></script>
 <script src="support.js?v=7" data-ja="おにぎり" data-en="a rice ball"></script>
 </body>
 </html>
