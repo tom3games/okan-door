@@ -133,3 +133,15 @@ html[lang=en] .bubble{white-space:normal;max-width:72vw}
   #howList .pic svg{width:38px;height:38px}
   .sign{padding:16px 18px 12px}.go{min-height:52px}
 }
+@media (max-height:600px) and (orientation:portrait){
+#vTitle{padding-top:calc(env(safe-area-inset-top) + 46px);padding-bottom:calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 4px)}
+#vTitle .sign{padding:10px 16px 8px}
+#vTitle .sign h1 span{font-size:clamp(20px,6vw,25px)}
+#vTitle .sign h1 b{font-size:clamp(26px,8.4vw,34px)}
+#vTitle .sign p{font-size:11px;margin-top:4px}
+#vTitle .tbtns{gap:6px}
+#vTitle .go{min-height:44px;font-size:20px}
+#vTitle .small.howQ{width:44px;height:44px;min-height:44px}
+#vTitle .howQ svg{width:24px;height:24px}
+#vTitle .small{min-height:34px;font-size:13px}
+}
