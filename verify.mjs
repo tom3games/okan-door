@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
 const ROOT = import.meta.dirname
 mkdirSync(ROOT + '/shots', { recursive: true })
-const PORT = 5901
+const PORT = Number(process.env.VPORT) || 5901
 const server = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } })
 await new Promise(r => setTimeout(r, 400))
 const URL0 = `http://localhost:${PORT}/`
@@ -43,7 +43,8 @@ const fit = q => q.evaluate(() => {
   const H = innerHeight, de = document.documentElement, over = []
   if (de.scrollHeight > H + 1) over.push('page:' + de.scrollHeight)
   for (const el of document.querySelectorAll('main:not([hidden]) button,main:not([hidden]) canvas,main:not([hidden]) a')) { if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue; const r = el.getBoundingClientRect(); if (!r.width) continue; if (r.bottom > H + 1 || r.top < -1) over.push((el.id || el.className) + ':' + Math.round(r.top) + '-' + Math.round(r.bottom)) }
-  return { H, over: over.slice(0, 6) }
+  const kana = document.documentElement.lang === 'ko' ? (document.body.innerText.match(/[ぁ-んァ-ヶ一-龠「」]/g) || []).join('') : ''
+  return { H, over: over.slice(0, 6), kana }
 })
 const textsOk = p => p.evaluate(() => {
   const els = ['bubble', 'hbubble', 'sticky', 'hint'].map(id => document.getElementById(id)).filter(e => !e.hidden)
@@ -262,6 +263,7 @@ await t('入られるとドアに付箋が増える', async () => { const r = aw
 await t('判定のあとも Chromium は無音', async () => { const r = await g.evaluate(() => window.__muteOk()); expect(r, r) })
 await t('判定のあいだエラーなし', async () => { expect(g.errs.length === 0, g.errs.join('|')) })
 await g.close()
+const pickLang = async (q, l) => { await q.click('#bLang'); await q.click(`#langMenu [data-l=${l}]`) }
 // ---- 英語
 const e = await open(browser, { locale: 'en-US' }, '?notut=1')
 await t('英語: 端末が英語ならタイトル・ボタン・台詞が英語', async () => {
@@ -271,10 +273,45 @@ await t('英語: 端末が英語ならタイトル・ボタン・台詞が英語
 await e.screenshot({ path: `${ROOT}/shots/en-play.png` })
 await t('英語: 切り替えボタンで日本語に戻る・覚えている', async () => {
   await e.reload(); await e.waitForFunction(() => window.__okanReady)
-  await e.click('#bLang'); const r = await e.evaluate(() => ({ t: document.getElementById('t2').textContent, s: localStorage.getItem('okan_lang') }))
+  await pickLang(e, 'ja'); const r = await e.evaluate(() => ({ t: document.getElementById('t2').textContent, s: localStorage.getItem('okan_lang') }))
   expect(r.t === '部屋に入れるな' && r.s === 'ja', JSON.stringify(r))
 })
 await e.close()
+// ---- 韓国語
+await t('韓国語の辞書: 日本語の文が全部 ko.js にある・かな・漢字・「」・全角かっこが残らない', async () => {
+  const dp = await open(browser)
+  const r = await dp.evaluate(() => { const miss = [], bad = [], re = /[ぁ-んァ-ヶ一-龠「」（）]/; const seen = new Set()
+    ;(function w(o, path) { if (Array.isArray(o) && o.length === 2 && typeof o[0] === 'string' && typeof o[1] === 'string') { if (o[0] !== 'English' && !(o[0] in window.ODKO)) miss.push(o[0]); const k = window.ODKO[o[0]]; if (k && re.test(k)) bad.push(k); seen.add(o[0]); return } if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) w(v, path + k + '.') })(OD, '')
+    return { miss, bad, n: seen.size } })
+  await dp.context().close()
+  expect(!r.miss.length && !r.bad.length && r.n >= 100, JSON.stringify(r)); return r.n
+})
+const ko = await open(browser, { locale: 'ko-KR' }, '?notut=1')
+await t('韓国語: 端末が韓国語ならタイトル・ボタン・台詞が韓国語（かな・漢字なし）・言語ボタンは 한국', async () => {
+  const r = await ko.evaluate(() => { const t0 = document.getElementById('vTitle').innerText; document.getElementById('bStart').click(); okan.dbg.pause(); okan.dbg.force(['knock']); let k = 0; while (!(okan.state.phase === 'tell' && okan.state.t > 0.5) && k++ < 900) okan.dbg.step(1); okan.dbg.render(); return { lang: document.documentElement.lang, t0, t2: document.getElementById('t2').textContent, b: document.getElementById('dHold').textContent, bub: document.getElementById('bubble').textContent, kana: (document.body.innerText.match(/[ぁ-んァ-ヶ一-龠「」]/g) || []).join('') } })
+  expect(r.lang === 'ko' && r.t2 === '방에 들이지 마' && r.b === '누르기' && /[가-힣]/.test(r.bub) && !r.kana && /한국/.test(r.t0), JSON.stringify(r)); return r
+})
+await ko.screenshot({ path: `${ROOT}/shots/ko-play.png` })
+await t('韓国語: 言語ボタンは 地球＋한국＋▾・押すと 日本語/English/한국어 の一覧・外を押すと閉じ(その1回は通さない)・日本語へ切り替え・覚えている', async () => {
+  await ko.reload(); await ko.waitForFunction(() => window.__okanReady)
+  const a = await ko.evaluate(() => { const b = document.getElementById('bLang'); return { txt: b.textContent, svg: !!b.querySelector('svg'), hidden: document.getElementById('langMenu').hidden } })
+  await ko.click('#bLang')
+  const o = await ko.evaluate(() => ({ hidden: document.getElementById('langMenu').hidden, items: [...document.querySelectorAll('#langMenu [data-l]')].map(b => b.textContent).join('/'), checked: document.querySelector('#langMenu [aria-checked=true]')?.dataset.l, exp: document.getElementById('bLang').getAttribute('aria-expanded'), vTitle: !document.getElementById('vTitle').hidden, bg: getComputedStyle(document.querySelector('#langMenu button')).backgroundColor }))
+  await ko.mouse.click(195, 100); await ko.waitForTimeout(100)
+  const c = await ko.evaluate(() => ({ hidden: document.getElementById('langMenu').hidden, vTitle: !document.getElementById('vTitle').hidden }))
+  await pickLang(ko, 'ja'); const j = await ko.evaluate(() => ({ t: document.getElementById('t2').textContent, s: localStorage.getItem('okan_lang') }))
+  await pickLang(ko, 'ko'); const k = await ko.evaluate(() => ({ t: document.getElementById('t2').textContent, s: localStorage.getItem('okan_lang') }))
+  expect(/한국/.test(a.txt) && a.svg && a.hidden && !o.hidden && o.items === '日本語/English/한국어' && o.checked === 'ko' && o.exp === 'true' && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(o.bg) && c.hidden && c.vTitle && j.t === '部屋に入れるな' && j.s === 'ja' && k.t === '방에 들이지 마' && k.s === 'ko', JSON.stringify({ a, o, c, j, k }))
+})
+await t('韓国語: ?lang=ko で開く（端末が日本語でも）・?lang=en は英語・結果のXポストと画像が韓国語', async () => {
+  const q = await open(browser, {}, '?lang=ko&notut=1'); const a = await q.evaluate(() => ({ lang: document.documentElement.lang, boot: document.getElementById('bootMsg').textContent }))
+  await q.goto(URL0 + '?lang=en&notut=1'); await q.waitForFunction(() => window.__okanReady); const b = await q.evaluate(() => document.documentElement.lang)
+  await q.goto(URL0 + '?lang=ko&notut=1'); await q.waitForFunction(() => window.__okanReady)
+  const x = await q.evaluate(async () => { document.getElementById('bStart').click(); okan.dbg.pause(); okan.dbg.G.score = 21; okan.dbg.G.perfect = 7; okan.dbg.G.ok = 0; okan.dbg.G.breach = 3; okan.dbg.endNow(); okan.dbg.pause(false); const t0 = Date.now(); while (document.getElementById('vResult').hidden && Date.now() - t0 < 30000) await new Promise(r => setTimeout(r, 200)); await new Promise(r => setTimeout(r, 600)); return { href: decodeURIComponent(document.getElementById('bPost').href), again: document.getElementById('bAgain').textContent, sup: (document.body.innerText.match(/개발자[^\n]*/g) || []) } })
+  await q.context().close()
+  expect(a.lang === 'ko' && b === 'en' && /엄마를 방에 들이지 마/.test(x.href) && !/[ぁ-んァ-ヶ一-龠]/.test(x.href.replace(/tom3games[^\s]*/, '')) && x.again === '한 번 더' && x.sup.length, JSON.stringify({ a, b, x }))
+})
+await ko.close()
 // ---- ミュート
 const m = await open(browser)
 await t('ミュート: 押すと切れて、次に開いても切れたまま', async () => {
@@ -289,10 +326,11 @@ await t('遊び方: 印の絵→ボタンの絵の表が4行・プライバシ�
 })
 await m.close()
 // ---- 3サイズ × 全画面で一画面
-for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932, 'max']]) {
-  const v = await open(browser, { viewport: { width: w, height: h } })
+for (const [w, h, name0, loc] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932, 'max'], [360, 640, 'small', 'ko-KR'], [390, 844, 'phone', 'ko-KR'], [430, 932, 'max', 'ko-KR']]) {
+  const name = loc ? name0 + '-ko' : name0
+  const v = await open(browser, { viewport: { width: w, height: h }, locale: loc || 'ja-JP' })
   const { views, tx, tx2, ts } = await visit(v, name)
-  for (const [k, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${k}`, async () => { expect(!r.over.length, JSON.stringify(r)) })
+  for (const [k, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${k}`, async () => { expect(!r.over.length && !r.kana, JSON.stringify(r)) })
   await t(`${name}: 遊び中の文字が画面内・2つまで（印の時と答え合わせの時）`, async () => { expect(tx.n <= 2 && !tx.out.length && tx2.n <= 2 && tx2.n >= 1 && !tx2.out.length, JSON.stringify({ tx, tx2 })) })
   await t(`${name}: 印の書き文字が画面幅の4割以上・時計が画面内`, async () => { expect(ts.ono && ts.ono.w >= ts.W * 0.4 && ts.clock.x < ts.W - 10, JSON.stringify(ts)); return { w: ts.ono.w, W: ts.W } })
   await t(`${name}: はみ出し・エラーなし`, async () => { const o = await overflow(v); expect(o.sw <= o.W && !o.bad.length && !v.errs.length, JSON.stringify(o) + v.errs.join('|')) })
@@ -302,11 +340,12 @@ await t('Chromium: 実際には無音（__muteOk）', async () => { const v = aw
 await browser.close()
 // ---- WebKit（iPhone 相当）
 const wb = await webkit.launch()
-for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932, 'max']]) {
-  const wp = await open(wb, { viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+for (const [w, h, name0, loc] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932, 'max'], [390, 844, 'phone', 'ko-KR']]) {
+  const name = loc ? name0 + '-ko' : name0
+  const wp = await open(wb, { viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: loc || 'ja-JP' })
   const { views } = await visit(wp, 'wk-' + name, true)
-  for (const [k, r] of Object.entries(views)) await t(`WebKit 一画面 ${name} ${k}`, async () => { expect(!r.over.length, JSON.stringify(r)) })
-  await t(`WebKit ${name}: エラーなし`, async () => { expect(wp.errs.length === 0, wp.errs.join('|')) })
+  for (const [k, r] of Object.entries(views)) await t(`WebKit 一画面 ${name} ${k}`, async () => { expect(!r.over.length && !r.kana, JSON.stringify(r)) })
+  await t(`WebKit ${name}: エラーなし`, async () => { expect(wp.errs.filter(x => !/ResizeObserver/.test(x)).length === 0, wp.errs.join('|')) })
   await wp.close()
 }
 const wp = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 })

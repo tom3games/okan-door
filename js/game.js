@@ -10,8 +10,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const lerp = (a, b, k) => a + (b - a) * k
 const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k)
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } }
-let lang = store.get('okan_lang') || ((navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en')
-const L = p => p ? p[lang === 'en' ? 1 : 0] : ''
+// 言語: ?lang=ja|en|ko → 保存値 → 端末の言語（ja→ja、ko→ko、他は en）
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+let lang = 'ja'
+{ const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), sv = store.get('okan_lang'), n = (navigator.language || 'ja').toLowerCase(); lang = LANGS.includes(q) ? q : LANGS.includes(sv) ? sv : n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en' }
+const L3 = (ja, en, ko) => ({ ja, en, ko })[lang]
+// 韓国語は ko.js の辞書（日本語の文がキー）。訳が無い文は英語で出す
+const L = p => p ? (lang === 'ko' ? (window.ODKO[p[0]] ?? p[1]) : p[lang === 'en' ? 1 : 0]) : ''
 const T = k => L(OD.T[k])
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 
@@ -106,7 +112,7 @@ function textSprite(w, h) {
 function setSpriteText(s, text, col) {
   if (s.userData.text === text + col) return; s.userData.text = text + col
   const x = s.userData.c.getContext('2d'); x.clearRect(0, 0, 512, 192)
-  let fs = 120; x.font = `${fs}px "Yusei Magic", sans-serif`; while (x.measureText(text).width > 470 && fs > 40) { fs -= 6; x.font = `${fs}px "Yusei Magic", sans-serif` }
+  let fs = 120; x.font = `${fs}px "Yusei Magic", "Gothic A1", "Apple SD Gothic Neo", sans-serif`; while (x.measureText(text).width > 470 && fs > 40) { fs -= 6; x.font = `${fs}px "Yusei Magic", "Gothic A1", "Apple SD Gothic Neo", sans-serif` }
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'
   x.lineWidth = 22; x.strokeStyle = '#1c1712'; x.strokeText(text, 256, 100)
   x.fillStyle = col || '#fff'; x.fillText(text, 256, 100); s.userData.t.needsUpdate = true
@@ -135,7 +141,7 @@ const knockSpr = (() => {
 })()
 function hideTells() { ono.visible = false; keySpr.visible = false; knockSpr.visible = false; glint.material.opacity = 0 }
 // ドアに貼った紙「ノックしてね」
-{ const c = document.createElement('canvas'); c.width = 256; c.height = 180; const x = c.getContext('2d'); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 256, 180); x.fillStyle = 'rgba(240,226,180,.9)'; x.fillRect(90, 0, 76, 18); x.fillStyle = '#1c1712'; x.font = '44px "Yusei Magic", sans-serif'; x.textAlign = 'center'; x.fillText(lang === 'en' ? 'KNOCK' : 'ノック', 128, 82); x.fillText(lang === 'en' ? 'FIRST' : 'してね', 128, 140)
+{ const c = document.createElement('canvas'); c.width = 256; c.height = 180; const x = c.getContext('2d'); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 256, 180); x.fillStyle = 'rgba(240,226,180,.9)'; x.fillRect(90, 0, 76, 18); x.fillStyle = '#1c1712'; x.font = '44px "Yusei Magic", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.textAlign = 'center'; x.fillText(L3('ノック', 'KNOCK', '노크'), 128, 82); x.fillText(L3('してね', 'FIRST', '먼저'), 128, 140)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = plane(0.3, 0.21, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), [0, 0, 0]); m.removeFromParent(); m.position.set(DOOR.w / 2, 1.5, 0.025); m.rotation.z = 0.04; doorPivot.add(m); m.userData.c = c; m.userData.t = t; window.__doorSign = m }
 // ドアの下のすき間の光と、床に落ちる光（ここに足の影が出る）
 const gapLine = plane(DOOR.w - 0.02, 0.028, new THREE.MeshBasicMaterial({ color: '#ffd98a', toneMapped: false }), [DOOR.cx, 0.016, R.z0 + 0.005])
@@ -587,7 +593,7 @@ async function showResult() {
   try { await Promise.race([document.fonts.load('40px "Yusei Magic"'), new Promise(r => setTimeout(r, 1500))]); await Promise.race([document.fonts.load('600 40px "Klee One"'), new Promise(r => setTimeout(r, 800))]) } catch (e) {}
   await drawNote()
   const held = G.perfect + G.ok
-  const text = lang === 'en' ? `Keep Mom Out of My Room | Held ${held}, she got in ${G.breach} "${titleFor(G.score)}" ${T('shareTail')}` : `おかんを部屋に入れるな｜守り切った${held}回・入られた${G.breach}回『${titleFor(G.score)}』 ${T('shareTail')}`
+  const text = lang === 'en' ? `Keep Mom Out of My Room | Held ${held}, she got in ${G.breach} "${titleFor(G.score)}" ${T('shareTail')}` : lang === 'ko' ? `엄마를 방에 들이지 마｜지켜낸 ${held}번・들어온 ${G.breach}번 “${titleFor(G.score)}” ${T('shareTail')}` : `おかんを部屋に入れるな｜守り切った${held}回・入られた${G.breach}回『${titleFor(G.score)}』 ${T('shareTail')}`
   $('bPost').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://tom3games.github.io/okan-door/')
   show('vResult'); fitNote(); sfx('j_end', { vol: 0.5 })
 }
@@ -605,9 +611,9 @@ async function drawNote() {
   x.strokeStyle = 'rgba(90,120,170,.28)'; x.lineWidth = 2; for (let y = 150; y < H; y += 56) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke() }
   x.strokeStyle = 'rgba(200,70,60,.5)'; x.beginPath(); x.moveTo(70, 0); x.lineTo(70, H); x.stroke()
   for (let y = 40; y < H; y += 120) { x.fillStyle = '#e8e0cf'; x.beginPath(); x.arc(30, y, 11, 0, 7); x.fill() }
-  const hand = s => `${s}px "Klee One", sans-serif`, mark = s => `${s}px "Yusei Magic", sans-serif`
+  const hand = s => `${s}px "Klee One", "Gothic A1", "Apple SD Gothic Neo", sans-serif`, mark = s => `${s}px "Yusei Magic", "Gothic A1", "Apple SD Gothic Neo", sans-serif`
   x.fillStyle = '#1c1712'; x.font = mark(46); x.textAlign = 'left'; x.fillText(T('noteHead'), 96, 92)
-  const d = new Date(); x.font = hand(28); x.textAlign = 'right'; x.fillText(lang === 'en' ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : `${d.getMonth() + 1}月${d.getDate()}日`, W - 40, 92)
+  const d = new Date(); x.font = hand(28); x.textAlign = 'right'; x.fillText(lang === 'en' ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : lang === 'ko' ? `${d.getMonth() + 1}월 ${d.getDate()}일` : `${d.getMonth() + 1}月${d.getDate()}日`, W - 40, 92)
   x.textAlign = 'left'
   const held = G.perfect + G.ok
   const row = (y, label, n, col) => { x.fillStyle = '#2a2118'; x.font = hand(34); x.fillText(label, 96, y); tally(x, 330, y - 34, n, col); x.font = mark(40); x.fillStyle = col; x.textAlign = 'right'; x.fillText(String(n), W - 50, y); x.textAlign = 'left' }
@@ -624,10 +630,10 @@ async function drawNote() {
   // おにぎりとメモ
   if (oni) { const w = 300, h = oni.height * w / oni.width; x.drawImage(oni, 90, H - h - 70, w, h) }
   if (sticky) { const w = 250, h = sticky.height * w / sticky.width; x.save(); x.translate(W - w / 2 - 50, H - h / 2 - 90); x.rotate(0.07); x.drawImage(sticky, -w / 2, -h / 2, w, h); x.font = mark(28); x.fillStyle = '#2a2118'; x.textAlign = 'center'; wrap(x, L(OD.MEMO), 0, -4, w - 50, 36, true); x.restore() }
-  x.font = hand(20); x.fillStyle = '#8a7e70'; x.textAlign = 'left'; x.fillText((lang === 'en' ? 'Keep Mom Out of My Room' : 'おかんを部屋に入れるな') + '  tom3games.github.io/okan-door', 96, H - 26)
+  x.font = hand(20); x.fillStyle = '#8a7e70'; x.textAlign = 'left'; x.fillText(L3('おかんを部屋に入れるな', 'Keep Mom Out of My Room', '엄마를 방에 들이지 마') + '  tom3games.github.io/okan-door', 96, H - 26)
 }
 function wrap(x, s, px, py, maxW, lh, center) {
-  const lines = [], en = lang === 'en'
+  const lines = [], en = lang !== 'ja'
   for (const para of s.split('\n')) {
     let cur = ''; const tokens = en ? para.split(' ') : [...para]
     for (const tk of tokens) { const n = cur + (en && cur ? ' ' : '') + tk; if (x.measureText(n).width > maxW && cur) { lines.push(cur); cur = tk } else cur = n }
@@ -659,8 +665,9 @@ const TELL_SVG = {
 }
 function applyLang() {
   document.documentElement.lang = lang
+  if (lang === 'ko' && document.fonts) { document.fonts.load('600 16px "Gothic A1"', '가한').catch(() => {}); document.fonts.load('900 16px "Gothic A1"', '가한').catch(() => {}) }
   $('t1').textContent = T('title1'); $('t2').textContent = T('title2'); $('tSub').textContent = T('sub')
-  $('bStart').textContent = T('start'); $('bHow').setAttribute('aria-label', T('how')); $('bLang').textContent = T('lang')
+  $('bStart').textContent = T('start'); $('bHow').setAttribute('aria-label', T('how')); $('bLang').innerHTML = LANG_ICON + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
   $('howH').textContent = T('how'); $('howLead').textContent = L(OD.HOWTO.lead); $('howWarn').textContent = L(OD.HOWTO.warn); $('bHowClose').textContent = T('close'); $('lPrivacy').textContent = T('privacy')
   $('howCredit').textContent = 'Sounds: Work With Sounds (CC BY 4.0), lonemonk (CC BY 3.0)'
   $('howList').innerHTML = ''
@@ -673,7 +680,7 @@ function applyLang() {
   }
   for (const d of OD.DEF) $('d' + d[0].toUpperCase() + d.slice(1)).querySelector('span').textContent = T(d)
   $('bSkip').textContent = T('skip'); $('bAgain').textContent = T('again'); $('bPost').setAttribute('aria-label', T('post'))
-  const sg = window.__doorSign; if (sg) { const x = sg.userData.c.getContext('2d'); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 256, 180); x.fillStyle = 'rgba(240,226,180,.9)'; x.fillRect(90, 0, 76, 18); x.fillStyle = '#1c1712'; x.font = '44px "Yusei Magic", sans-serif'; x.textAlign = 'center'; x.fillText(lang === 'en' ? 'KNOCK' : 'ノック', 128, 82); x.fillText(lang === 'en' ? 'FIRST' : 'してね', 128, 140); sg.userData.t.needsUpdate = true }
+  const sg = window.__doorSign; if (sg) { const x = sg.userData.c.getContext('2d'); x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 256, 180); x.fillStyle = 'rgba(240,226,180,.9)'; x.fillRect(90, 0, 76, 18); x.fillStyle = '#1c1712'; x.font = '44px "Yusei Magic", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.textAlign = 'center'; x.fillText(L3('ノック', 'KNOCK', '노크'), 128, 82); x.fillText(L3('してね', 'FIRST', '먼저'), 128, 140); sg.userData.t.needsUpdate = true }
 }
 function firstTouch() {
   Snd.init()
@@ -688,7 +695,10 @@ $('bStart').onclick = begin
 $('bAgain').onclick = () => { setHero('idle'); begin() }
 $('bHow').onclick = () => { firstTouch(); show('vHow') }
 $('bHowClose').onclick = () => show('vTitle')
-$('bLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('okan_lang', lang); applyLang() }
+function langMenu(open) { const m = $('langMenu'), b = $('bLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; m.style.left = Math.round(Math.min(Math.max(4, r.left + r.width / 2 - mw / 2), innerWidth - mw - 4)) + 'px' }
+$('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu($('langMenu').hidden) })
+document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); lang = b.dataset.l; store.set('okan_lang', lang); applyLang() }))
+{ const shut = e => { const m = $('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }; for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false }) }
 $('bSkip').onclick = () => { store.set(TUT_KEY, '1'); unsay('sticky'); $('bSkip').hidden = true; unsay('hint'); unsay('bubble'); nextReset(); startDay() }
 function nextReset() { doorPivot.rotation.y = 0; lever.rotation.z = 0; resetDoor(); Snd.loop('vac', null) }
 $('bMute').onclick = () => { muted = !muted; store.set('okan_mute', muted ? '1' : '0'); Snd.setMute(muted); $('bMute').classList.toggle('off', muted) }
